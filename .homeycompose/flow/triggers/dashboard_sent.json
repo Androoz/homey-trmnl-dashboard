@@ -1,0 +1,6 @@
+{
+  "title": { "en": "Dashboard was sent", "sv": "Dashboarden skickades" },
+  "tokens": [
+    { "name": "value_count", "type": "number", "title": { "en": "Number of values", "sv": "Antal värden" } }
+  ]
+}

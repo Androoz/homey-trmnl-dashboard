@@ -1,0 +1,17 @@
+<div class="layout layout--col gap--space-between">
+  <div class="grid grid--cols-2 gap--small">
+    {% for item in values limit: 4 %}
+      <div class="item">
+        <div class="content">
+          <span class="label label--small">{{ item.label }}</span>
+          <span class="description">{{ item.device }}{% if item.zone != blank %} · {{ item.zone }}{% endif %}</span>
+          <span class="value value--medium">{{ item.value }} <span class="value value--xsmall">{{ item.unit }}</span></span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="title_bar">
+    <span class="title">{{ dashboard.title | default: "Homey" }}</span>
+    <span class="instance">{{ dashboard.updated }}</span>
+  </div>
+</div>

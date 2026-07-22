@@ -1,0 +1,25 @@
+{
+  "homeySettings": {
+    "trmnlWebhookUrl": "https://trmnl.com/api/custom_plugins/REPLACE_WITH_YOUR_UUID",
+    "dashboardTitle": "Hemmet",
+    "updateIntervalMinutes": 15,
+    "selectedCapabilities": [
+      {
+        "deviceId": "replace-with-homey-device-id",
+        "capabilityId": "measure_temperature",
+        "label": "Inne",
+        "unit": "°C",
+        "decimals": 1
+      }
+    ]
+  },
+  "exampleWebhookPayload": {
+    "merge_variables": {
+      "dashboard": { "title": "Hemmet", "updated": "2026-07-22 00:45" },
+      "values": [
+        { "id": "indoor_temperature", "device": "Vardagsrumssensor", "zone": "Vardagsrum", "label": "Inne", "value": "21,8", "unit": "°C", "icon": "temperature" },
+        { "id": "house_power", "device": "Elmätare", "zone": "Teknikrum", "label": "Förbrukning", "value": "2,34", "unit": "kW", "icon": "energy" }
+      ]
+    }
+  }
+}

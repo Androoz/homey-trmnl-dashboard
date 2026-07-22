@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Homey TRMNL Dashboard</title>
+  <script src="/homey.js" data-origin="settings"></script>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; }
+    .status { margin: 1rem 0; padding: .8rem; border-radius: .65rem; background: rgba(127,127,127,.12); }
+    .status.error { background: rgba(190,35,35,.13); color: #9f1515; }
+    .status.success { background: rgba(30,150,80,.14); color: #126d39; }
+    .toolbar { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 1rem; }
+    .chooser-toolbar { display: grid; gap: .6rem; margin: .8rem 0; }
+    .chooser-toolbar input[type="search"], .editor input { box-sizing: border-box; width: 100%; background: #fff; color: #171717; border: 1px solid #d7d7d7; border-radius: .5rem; padding: .65rem .7rem; }
+    .zone-select-wrap { position: relative; }
+    .zone-select-wrap::after { content: ''; position: absolute; top: 50%; right: .9rem; width: .42rem; height: .42rem; border-right: 2px solid #777; border-bottom: 2px solid #777; pointer-events: none; transform: translateY(-70%) rotate(45deg); }
+    .zone-select { box-sizing: border-box; width: 100%; appearance: none; background: #fff; color: #171717; border: 1px solid #d7d7d7; border-radius: .5rem; padding: .65rem 2.5rem .65rem .7rem; font: inherit; cursor: pointer; }
+    .zone-select:focus-visible { border-color: #2675f5; outline: 2px solid rgba(38, 117, 245, .2); outline-offset: 1px; }
+    .chooser-options { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .chooser-options label { display: inline-flex; align-items: center; gap: .45rem; }
+    .chooser-options input { width: 1rem; height: 1rem; margin: 0; }
+    .selection-count { font-weight: 600; }
+    .devices { display: grid; gap: .55rem; margin-top: .8rem; }
+    .device { border: 1px solid #dedede; border-radius: .75rem; background: #fff; overflow: hidden; }
+    .device[hidden], .capability[hidden] { display: none; }
+    .device summary { display: flex; align-items: center; justify-content: space-between; gap: .8rem; padding: .85rem; cursor: pointer; list-style: none; }
+    .device summary::-webkit-details-marker { display: none; }
+    .device summary::before { content: '›'; font-size: 1.35rem; line-height: 1; transform: rotate(0deg); transition: transform .15s ease; }
+    .device[open] summary::before { transform: rotate(90deg); }
+    .device-name { flex: 1; min-width: 0; font-weight: 600; }
+    .device-zone { display: block; margin-top: .12rem; font-weight: 400; }
+    .device-count { flex: none; border-radius: 999px; background: #f0f0f2; padding: .25rem .55rem; font-size: .78rem; }
+    .capabilities { border-top: 1px solid #e6e6e6; }
+    .capability { padding: .75rem .85rem; border-top: 1px solid #eeeeee; }
+    .capability:first-child { border-top: 0; }
+    .capability.selected { background: #f4f8ff; }
+    .capability-header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: .55rem; align-items: center; }
+    .capability-select { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem; align-items: center; min-width: 0; cursor: pointer; }
+    .capability-select input { width: 1.15rem; height: 1.15rem; margin: 0; }
+    .capability-name { min-width: 0; font-weight: 550; }
+    .capability-id { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: .1rem; }
+    .capability-value { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .edit-toggle { appearance: none; border: 1px solid #cbd8ee; border-radius: .45rem; background: #fff; color: #2264c7; padding: .35rem .55rem; font: inherit; font-size: .76rem; cursor: pointer; }
+    .edit-toggle[hidden] { display: none; }
+    .editor { display: grid; grid-template-columns: minmax(8rem, 1fr) 5rem 5rem; gap: .5rem; margin: .65rem 0 0 1.8rem; }
+    .editor[hidden] { display: none; }
+    .editor label { font-size: .75rem; color: #666; }
+    .editor input { display: block; margin-top: .25rem; }
+    .empty { padding: 1rem; text-align: center; border: 1px dashed #ccc; border-radius: .7rem; }
+    .muted { opacity: .7; font-size: .85rem; }
+    @media (max-width: 600px) {
+      .chooser-options { align-items: flex-start; flex-direction: column; }
+      .editor { grid-template-columns: 1fr 1fr; }
+      .editor .label-field { grid-column: 1 / -1; }
+      .capability-value { max-width: 6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title" data-i18n="settings.title">Homey TRMNL Dashboard</h1>
+    <p class="homey-subtitle" data-i18n="settings.subtitle">Välj vad som ska visas på din TRMNL-skärm.</p>
+  </header>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" data-i18n="settings.connection">Anslutning</legend>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="webhook">TRMNL webhook-URL</label>
+      <input class="homey-form-input" id="webhook" type="url" autocomplete="off" placeholder="https://trmnl.com/api/custom_plugins/…">
+      <p class="muted" data-i18n="settings.webhookHelp">Finns på inställningssidan för din privata TRMNL-plugin.</p>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="title" data-i18n="settings.dashboardTitle">Rubrik</label>
+      <input class="homey-form-input" id="title" type="text" maxlength="60" value="Hemmet">
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="interval" data-i18n="settings.interval">Periodisk uppdatering (minuter)</label>
+      <input class="homey-form-input" id="interval" type="number" min="5" step="1" value="15">
+    </div>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend" data-i18n="settings.values">Värden</legend>
+    <p class="muted" data-i18n="settings.valuesHelp">Markera capabilities och anpassa etikett, enhet och antal decimaler.</p>
+    <div class="chooser-toolbar">
+      <input id="capabilitySearch" type="search" placeholder="Sök enhet eller capability…" aria-label="Sök enhet eller capability">
+      <div class="zone-select-wrap">
+        <select id="zoneFilter" class="homey-form-select zone-select" aria-label="Filtrera på zon"></select>
+      </div>
+      <div class="chooser-options">
+        <label><input id="selectedOnly" type="checkbox"> <span data-i18n="settings.selectedOnly">Visa bara valda</span></label>
+        <span id="selectionCount" class="selection-count">0 valda</span>
+      </div>
+    </div>
+    <div id="devices" class="devices"><p>Läser Homey-enheter…</p></div>
+    <div id="emptyFilter" class="empty" hidden>Inga enheter eller capabilities matchar filtret.</div>
+  </fieldset>
+
+  <div id="status" class="status" role="status">Redo.</div>
+  <div class="toolbar">
+    <button id="save" class="homey-button-primary-full" type="button" data-i18n="settings.save" disabled>Spara</button>
+    <button id="test" class="homey-button-secondary" type="button" data-i18n="settings.test" disabled>Spara och testa</button>
+    <button id="send" class="homey-button-secondary" type="button" data-i18n="settings.send" disabled>Skicka nu</button>
+  </div>
+
+  <script>
+    function onHomeyReady(Homey) {
+      const el = (id) => document.getElementById(id);
+      let devices = [];
+      let selected = [];
+      let activeZone = '';
+
+      const getSetting = (key) => new Promise((resolve, reject) => Homey.get(key, (error, value) => error ? reject(error) : resolve(value)));
+      const setSetting = (key, value) => new Promise((resolve, reject) => Homey.set(key, value, (error) => error ? reject(error) : resolve()));
+      const api = (method, path, body) => new Promise((resolve, reject) => Homey.api(method, path, body, (error, result) => error ? reject(error) : resolve(result)));
+
+      function show(message, kind = '') {
+        el('status').textContent = message;
+        el('status').className = `status ${kind}`;
+      }
+
+      function selectionKey(deviceId, capabilityId) { return `${deviceId}\u0000${capabilityId}`; }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]));
+      }
+
+      function normalize(value) {
+        return String(value || '').toLocaleLowerCase('sv-SE');
+      }
+
+      function displayValue(capability) {
+        if (capability.value === null || capability.value === undefined) return '–';
+        if (typeof capability.value === 'boolean') return capability.value ? 'På' : 'Av';
+        return `${capability.value}${capability.unit ? ` ${capability.unit}` : ''}`;
+      }
+
+      function renderDevices() {
+        const chosen = new Map(selected.map((item) => [selectionKey(item.deviceId, item.capabilityId), item]));
+        const noZoneLabel = Homey.__('settings.noZone');
+        el('devices').innerHTML = devices.map((device) => `
+          <details class="device" data-zone="${escapeHtml(device.zoneName || noZoneLabel)}" data-search="${escapeHtml(normalize(`${device.name} ${device.zoneName}`))}">
+            <summary>
+              <span class="device-name">${escapeHtml(device.name)}<span class="device-zone muted">${escapeHtml(device.zoneName || noZoneLabel)}</span></span>
+              <span class="device-count"></span>
+            </summary>
+            <div class="capabilities">
+            ${device.capabilities.map((capability) => {
+              const key = selectionKey(device.id, capability.id);
+              const value = chosen.get(key) || {};
+              const isSelected = chosen.has(key);
+              return `<div class="capability ${isSelected ? 'selected' : ''}" data-search="${escapeHtml(normalize(`${capability.title} ${capability.id}`))}">
+                <div class="capability-header">
+                  <label class="capability-select">
+                    <input class="cap-toggle" type="checkbox" data-device="${escapeHtml(device.id)}" data-capability="${escapeHtml(capability.id)}" ${isSelected ? 'checked' : ''}>
+                    <span class="capability-name">${escapeHtml(capability.title)}<span class="capability-id muted">${escapeHtml(capability.id)}</span></span>
+                  </label>
+                  <span class="capability-value muted">${escapeHtml(displayValue(capability))}</span>
+                  <button class="edit-toggle" type="button" aria-expanded="false" ${isSelected ? '' : 'hidden'}>Ändra</button>
+                </div>
+                <div class="editor" hidden>
+                  <label class="label-field">Etikett<input class="label" type="text" value="${escapeHtml(value.label || capability.title)}"></label>
+                  <label>Decimaler<input class="decimals" type="number" min="0" max="3" value="${Number.isInteger(value.decimals) ? value.decimals : 1}"></label>
+                  <label>Enhet<input class="unit" type="text" value="${escapeHtml(value.unit !== undefined ? value.unit : capability.unit || '')}"></label>
+                </div>
+              </div>`;
+            }).join('')}
+            </div>
+          </details>`).join('') || '<p>Inga enheter hittades.</p>';
+
+        const zones = [...new Set(devices.map((device) => device.zoneName || noZoneLabel))].sort((a, b) => a.localeCompare(b));
+        if (activeZone && !zones.includes(activeZone)) activeZone = '';
+        el('zoneFilter').innerHTML = `<option value="">${escapeHtml(Homey.__('settings.allZones'))}</option>${zones.map((zone) => `<option value="${escapeHtml(zone)}">${escapeHtml(zone)}</option>`).join('')}`;
+        el('zoneFilter').value = activeZone;
+        document.querySelectorAll('.cap-toggle').forEach((checkbox) => checkbox.addEventListener('change', onCapabilityToggle));
+        document.querySelectorAll('.edit-toggle').forEach((button) => button.addEventListener('click', onEditToggle));
+        updateSelectionState();
+      }
+
+      function closeEditors(exceptRow = null) {
+        document.querySelectorAll('.capability').forEach((row) => {
+          if (row === exceptRow) return;
+          row.querySelector('.editor').hidden = true;
+          row.querySelector('.edit-toggle').setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function setEditorOpen(row, open) {
+        if (open) closeEditors(row);
+        row.querySelector('.editor').hidden = !open;
+        row.querySelector('.edit-toggle').setAttribute('aria-expanded', String(open));
+      }
+
+      function onCapabilityToggle(event) {
+        const row = event.target.closest('.capability');
+        row.classList.toggle('selected', event.target.checked);
+        row.querySelector('.edit-toggle').hidden = !event.target.checked;
+        setEditorOpen(row, event.target.checked);
+        updateSelectionState();
+        applyFilters();
+      }
+
+      function onEditToggle(event) {
+        const row = event.target.closest('.capability');
+        setEditorOpen(row, row.querySelector('.editor').hidden);
+      }
+
+      function updateSelectionState() {
+        const total = document.querySelectorAll('.cap-toggle:checked').length;
+        el('selectionCount').textContent = `${total} ${total === 1 ? 'vald' : 'valda'}`;
+        document.querySelectorAll('.device').forEach((device) => {
+          const selectedCount = device.querySelectorAll('.cap-toggle:checked').length;
+          const capabilityCount = device.querySelectorAll('.capability').length;
+          device.querySelector('.device-count').textContent = selectedCount ? `${selectedCount} valda` : `${capabilityCount} st`;
+        });
+      }
+
+      function applyFilters() {
+        const query = normalize(el('capabilitySearch').value.trim());
+        const zone = activeZone;
+        const selectedOnly = el('selectedOnly').checked;
+        let visibleDevices = 0;
+
+        document.querySelectorAll('.device').forEach((device) => {
+          const deviceMatches = !query || device.dataset.search.includes(query);
+          const zoneMatches = !zone || device.dataset.zone === zone;
+          let visibleCapabilities = 0;
+
+          device.querySelectorAll('.capability').forEach((capability) => {
+            const checked = capability.querySelector('.cap-toggle').checked;
+            const searchMatches = deviceMatches || !query || capability.dataset.search.includes(query);
+            const visible = zoneMatches && searchMatches && (!selectedOnly || checked);
+            capability.hidden = !visible;
+            if (visible) visibleCapabilities += 1;
+          });
+
+          device.hidden = !zoneMatches || visibleCapabilities === 0;
+          if (!device.hidden) visibleDevices += 1;
+        });
+        el('emptyFilter').hidden = visibleDevices > 0;
+      }
+
+      function collectSelected() {
+        return [...document.querySelectorAll('.capability')].filter((row) => row.querySelector('.cap-toggle').checked).map((row) => {
+          const checkbox = row.querySelector('.cap-toggle');
+          return {
+            deviceId: checkbox.dataset.device,
+            capabilityId: checkbox.dataset.capability,
+            label: row.querySelector('.label').value.trim(),
+            unit: row.querySelector('.unit').value.trim(),
+            decimals: Number(row.querySelector('.decimals').value),
+          };
+        });
+      }
+
+      async function save() {
+        selected = collectSelected();
+        if (!selected.length) throw new Error('Välj minst ett värde.');
+        const interval = Math.max(5, Number(el('interval').value) || 15);
+        await Promise.all([
+          setSetting('trmnlWebhookUrl', el('webhook').value.trim()),
+          setSetting('dashboardTitle', el('title').value.trim() || 'Hemmet'),
+          setSetting('updateIntervalMinutes', interval),
+          setSetting('selectedCapabilities', selected),
+        ]);
+        show('Inställningarna är sparade.', 'success');
+      }
+
+      el('save').addEventListener('click', () => save().catch((error) => show(error.message, 'error')));
+      el('capabilitySearch').addEventListener('input', applyFilters);
+      el('zoneFilter').addEventListener('change', (event) => {
+        activeZone = event.target.value;
+        applyFilters();
+      });
+      el('selectedOnly').addEventListener('change', applyFilters);
+      el('test').addEventListener('click', async () => {
+        try { await save(); show('Testar TRMNL…'); const result = await api('POST', '/test', {}); show(`Anslutningen fungerar (${result.bytes} byte skickade).`, 'success'); }
+        catch (error) { show(error.message, 'error'); }
+      });
+      el('send').addEventListener('click', async () => {
+        try { await save(); show('Skickar…'); await api('POST', '/send', {}); show('Dashboarden skickades.', 'success'); }
+        catch (error) { show(error.message, 'error'); }
+      });
+
+      Promise.all([
+        getSetting('trmnlWebhookUrl'), getSetting('dashboardTitle'), getSetting('updateIntervalMinutes'),
+        getSetting('selectedCapabilities'), api('GET', '/devices', null),
+      ]).then(([webhook, title, interval, savedSelected, foundDevices]) => {
+        el('webhook').value = webhook || '';
+        el('title').value = title || 'Hemmet';
+        el('interval').value = interval || 15;
+        selected = Array.isArray(savedSelected) ? savedSelected : [];
+        devices = foundDevices || [];
+        el('zoneFilter').setAttribute('aria-label', Homey.__('settings.zoneFilter'));
+        renderDevices();
+        el('save').disabled = false;
+        el('test').disabled = false;
+        el('send').disabled = false;
+        show('Redo.');
+        Homey.ready();
+      }).catch((error) => { show(error.message, 'error'); Homey.ready(); });
+    }
+  </script>
+</body>
+</html>

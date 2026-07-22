@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "title": "Homey TRMNL Dashboard",
+    "subtitle": "Choose what to show on your TRMNL display.",
+    "connection": "Connection",
+    "webhookHelp": "Available on the settings page of your TRMNL private plugin.",
+    "dashboardTitle": "Title",
+    "interval": "Periodic update (minutes)",
+    "values": "Values",
+    "valuesHelp": "Search or filter, open a device, and select the capabilities to display.",
+    "allZones": "All zones",
+    "noZone": "No zone",
+    "zoneFilter": "Filter by zone",
+    "selectedOnly": "Show selected only",
+    "save": "Save",
+    "test": "Save and test",
+    "send": "Send now"
+  }
+}
