@@ -1,0 +1,19 @@
+{
+  "settings": {
+    "title": "Homey TRMNL Dashboard",
+    "subtitle": "Välj vad som ska visas på din TRMNL-skärm.",
+    "connection": "Anslutning",
+    "webhookHelp": "Finns på inställningssidan för din privata TRMNL-plugin.",
+    "dashboardTitle": "Rubrik",
+    "interval": "Periodisk uppdatering (minuter)",
+    "values": "Värden",
+    "valuesHelp": "Sök eller filtrera, öppna en enhet och markera de capabilities som ska visas.",
+    "allZones": "Alla zoner",
+    "noZone": "Ingen zon",
+    "zoneFilter": "Filtrera på zon",
+    "selectedOnly": "Visa bara valda",
+    "save": "Spara",
+    "test": "Spara och testa",
+    "send": "Skicka nu"
+  }
+}

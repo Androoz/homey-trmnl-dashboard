@@ -1,0 +1,8 @@
+{
+  "title": { "en": "Send the dashboard now", "sv": "Skicka dashboarden nu" },
+  "titleFormatted": { "en": "Send the TRMNL dashboard now", "sv": "Skicka TRMNL-dashboarden nu" },
+  "hint": {
+    "en": "Reads the selected capabilities and immediately sends them to TRMNL.",
+    "sv": "Läser valda capabilities och skickar dem direkt till TRMNL."
+  }
+}

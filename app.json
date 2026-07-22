@@ -1,0 +1,116 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "com.androoz.homey-trmnl-dashboard",
+  "version": "0.1.4",
+  "compatibility": ">=10.0.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Homey TRMNL Dashboard",
+    "sv": "Homey TRMNL Dashboard"
+  },
+  "description": {
+    "en": "Show selected Homey values on your TRMNL display.",
+    "sv": "Visa valda Homey-värden på din TRMNL-skärm."
+  },
+  "category": "tools",
+  "brandColor": "#222222",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "permissions": [
+    "homey:manager:api"
+  ],
+  "author": {
+    "name": "Anders"
+  },
+  "api": {
+    "getDevices": {
+      "method": "GET",
+      "path": "/devices"
+    },
+    "getStatus": {
+      "method": "GET",
+      "path": "/status"
+    },
+    "testConnection": {
+      "method": "POST",
+      "path": "/test"
+    },
+    "sendDashboard": {
+      "method": "POST",
+      "path": "/send"
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "title": {
+          "en": "Dashboard update failed",
+          "sv": "Dashboarduppdateringen misslyckades"
+        },
+        "tokens": [
+          {
+            "name": "error",
+            "type": "string",
+            "title": {
+              "en": "Error",
+              "sv": "Fel"
+            }
+          }
+        ],
+        "id": "dashboard_failed"
+      },
+      {
+        "title": {
+          "en": "Dashboard was sent",
+          "sv": "Dashboarden skickades"
+        },
+        "tokens": [
+          {
+            "name": "value_count",
+            "type": "number",
+            "title": {
+              "en": "Number of values",
+              "sv": "Antal värden"
+            }
+          }
+        ],
+        "id": "dashboard_sent"
+      }
+    ],
+    "actions": [
+      {
+        "title": {
+          "en": "Send the dashboard now",
+          "sv": "Skicka dashboarden nu"
+        },
+        "titleFormatted": {
+          "en": "Send the TRMNL dashboard now",
+          "sv": "Skicka TRMNL-dashboarden nu"
+        },
+        "hint": {
+          "en": "Reads the selected capabilities and immediately sends them to TRMNL.",
+          "sv": "Läser valda capabilities och skickar dem direkt till TRMNL."
+        },
+        "id": "send_dashboard"
+      },
+      {
+        "title": {
+          "en": "Test the TRMNL connection",
+          "sv": "Testa TRMNL-anslutningen"
+        },
+        "titleFormatted": {
+          "en": "Test the TRMNL connection",
+          "sv": "Testa TRMNL-anslutningen"
+        },
+        "id": "test_connection"
+      }
+    ]
+  }
+}

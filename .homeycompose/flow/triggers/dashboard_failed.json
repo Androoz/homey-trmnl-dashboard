@@ -1,0 +1,6 @@
+{
+  "title": { "en": "Dashboard update failed", "sv": "Dashboarduppdateringen misslyckades" },
+  "tokens": [
+    { "name": "error", "type": "string", "title": { "en": "Error", "sv": "Fel" } }
+  ]
+}

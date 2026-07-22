@@ -1,0 +1,25 @@
+{
+  "name": "homey-trmnl-dashboard",
+  "version": "0.1.4",
+  "description": "Send selected Homey capability values to a TRMNL private plugin.",
+  "main": "app.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "eslint .",
+    "build": "homey app build",
+    "validate": "homey app validate"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^16.0.0",
+    "homey": "^4.4.1"
+  },
+  "dependencies": {
+    "homey-api": "^3.19.1"
+  }
+}

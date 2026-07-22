@@ -1,0 +1,14 @@
+<div class="layout layout--col gap--space-between">
+  <div class="grid grid--cols-1 gap--xsmall">
+    {% for item in values limit: 3 %}
+      <div class="item">
+        <div class="content">
+          <span class="label label--small">{{ item.label }}</span>
+          <span class="description">{{ item.device }}</span>
+          <span class="value value--small">{{ item.value }} {{ item.unit }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="title_bar"><span class="title">{{ dashboard.title | default: "Homey" }}</span></div>
+</div>
